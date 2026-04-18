@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head}">
+    <title>Transplant Management - Organ Donation System</title>
+    <style>
+        .outcome-badge {
+            font-size: 0.85rem;
+            padding: 0.35em 0.65em;
+        }
+        .outcome-success {
+            background-color: #d1e7dd;
+            color: #0f5132;
+        }
+        .outcome-failed {
+            background-color: #f8d7da;
+            color: #842029;
+        }
+        .outcome-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        .outcome-completed {
+            background-color: #cfe2ff;
+            color: #084298;
+        }
+        .outcome-cancelled {
+            background-color: #e2e3e5;
+            color: #41464b;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{layout :: navbar}"></div>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-heart-pulse"></i> Transplant Management</h1>
+            <a href="/" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+
+        <!-- Success/error messages -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i> <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> <span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Information block -->
+        <div class="alert alert-info" role="alert">
+            <i class="bi bi-info-circle"></i> 
+            <strong>Note:</strong> Transplants are usually created automatically via the "Auto Match" algorithm
+            on the organ management page. Here you can view, update the outcome, or cancel transplants.
+        </div>
+
+        <!-- Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body">
+                        <h5>Total transplants</h5>
+                        <h2 th:text="${transplants.size()}">0</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <h5>Successful</h5>
+                        <h2 th:text="${#lists.size(transplants.?[outcome.name() == 'SUCCESS' || outcome.name() == 'COMPLETED'])}">0</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body">
+                        <h5>Pending</h5>
+                        <h2 th:text="${#lists.size(transplants.?[outcome.name() == 'PENDING'])}">0</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-danger text-white">
+                    <div class="card-body">
+                        <h5>Failed</h5>
+                        <h2 th:text="${#lists.size(transplants.?[outcome.name() == 'FAILED'])}">0</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transplants table -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">All transplants</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Organ</th>
+                                <th>Recipient</th>
+                                <th>Blood type</th>
+                                <th>Transplant date</th>
+                                <th>Hospital</th>
+                                <th>Outcome</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="transplant : ${transplants}">
+                                <td th:text="${transplant.id}">1</td>
+                                <td>
+                                    <span class="badge bg-info" th:text="${transplant.organ?.organType.displayNameRu}">Heart</span>
+                                    <small class="d-block text-muted" th:text="'ID: ' + ${transplant.organ?.id}">ID: 1</small>
+                                </td>
+                                <td th:text="${transplant.recipient?.fullName}">John Doe</td>
+                                <td>
+                                    <span class="badge bg-secondary" th:text="${transplant.recipient?.bloodType}">A+</span>
+                                </td>
+                                <td th:text="${transplant.transplantDate != null ? #temporals.format(transplant.transplantDate, 'dd.MM.yyyy') : 'N/A'}">11.01.2026</td>
+                                <td th:text="${transplant.hospitalDisplayName}">Unknown Hospital</td>
+                                <td>
+                                    <span class="badge outcome-badge" 
+                                          th:classappend="${transplant.outcome.name() == 'SUCCESS' || transplant.outcome.name() == 'COMPLETED'} ? 'outcome-success' : 
+                                                          (${transplant.outcome.name() == 'FAILED'} ? 'outcome-failed' : 
+                                                          (${transplant.outcome.name() == 'PENDING'} ? 'outcome-pending' : 
+                                                          (${transplant.outcome.name() == 'CANCELLED'} ? 'outcome-cancelled' : 'outcome-completed')))"
+                                          th:text="${transplant.outcome.displayName}">Pending</span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/transplant/edit/{id}(id=${transplant.id})}" 
+                                       class="btn btn-sm btn-outline-primary me-1"
+                                       th:if="${transplant.outcome.name() == 'PENDING'}">
+                                        <i class="bi bi-pencil"></i> Update outcome
+                                    </a>
+                                    <form th:action="@{/transplant/cancel/{id}(id=${transplant.id})}" method="post"
+                                          class="d-inline"
+                                          th:if="${transplant.outcome.name() == 'PENDING'}"
+                                          onsubmit="return confirm('Are you sure you want to cancel this transplant? The organ will be returned to the available list.');">
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-x-circle"></i> Cancel
+                                        </button>
+                                    </form>
+                                    <span th:if="${transplant.outcome.name() != 'PENDING'}" 
+                                          class="text-muted">
+                                        <small>Completed</small>
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(transplants)}">
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                    No transplants recorded
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

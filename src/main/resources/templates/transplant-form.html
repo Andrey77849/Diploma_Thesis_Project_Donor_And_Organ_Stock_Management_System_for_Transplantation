@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}">
+    <title>Edit Transplant - Organ Donation System</title>
+</head>
+<body>
+    <div th:replace="~{layout :: navbar}"></div>
+
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="mb-0">
+                            <i class="bi bi-heart-pulse"></i> Update Transplant Outcome
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- Error messages -->
+                        <div th:if="${errorMessage}" class="alert alert-danger" role="alert">
+                            <i class="bi bi-exclamation-triangle"></i> 
+                            <span th:text="${errorMessage}"></span>
+                        </div>
+
+                        <!-- Transplant information -->
+                        <div class="card bg-light mb-4">
+                            <div class="card-body">
+                                <h6 class="card-title">Transplant information</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p class="mb-1"><strong>ID:</strong> <span th:text="${transplant.id}">1</span></p>
+                                        <p class="mb-1"><strong>Organ:</strong> 
+                                            <span class="badge bg-info" th:text="${transplant.organ?.organType}">Heart</span>
+                                            <small class="text-muted" th:text="'(ID: ' + ${transplant.organ?.id} + ')'">(ID: 1)</small>
+                                        </p>
+                                        <p class="mb-1"><strong>Recipient:</strong> 
+                                            <span th:text="${transplant.recipient?.fullName}">John Doe</span>
+                                        </p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p class="mb-1"><strong>Recipient blood type:</strong> 
+                                            <span class="badge bg-secondary" th:text="${transplant.recipient?.bloodType}">A+</span>
+                                        </p>
+                                        <p class="mb-1"><strong>Transplant date:</strong> 
+                                            <span th:text="${transplant.transplantDate != null ? #temporals.format(transplant.transplantDate, 'dd.MM.yyyy') : 'N/A'}">11.01.2026</span>
+                                        </p>
+                                        <p class="mb-1"><strong>Hospital:</strong> 
+                                            <span th:text="${transplant.hospitalName != null ? transplant.hospitalName : 'N/A'}">Unknown Hospital</span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form th:action="@{/transplant/save}" th:object="${transplant}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <!-- Hidden ID field -->
+                            <input type="hidden" th:field="*{id}"/>
+
+                            <div class="mb-3">
+                                <label for="outcome" class="form-label">
+                                    Operation outcome <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" 
+                                        id="outcome" 
+                                        th:field="*{outcome}"
+                                        required>
+                                    <option value="">Select outcome</option>
+                                    <option value="PENDING">Pending</option>
+                                    <option value="SUCCESS">Success</option>
+                                    <option value="COMPLETED">Completed</option>
+                                    <option value="FAILED">Failed</option>
+                                </select>
+                                <small class="text-muted">
+                                    Choose the outcome after the procedure is completed
+                                </small>
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-4">
+                                <a href="/transplants" class="btn btn-secondary">
+                                    <i class="bi bi-arrow-left"></i> Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle"></i> Save changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>

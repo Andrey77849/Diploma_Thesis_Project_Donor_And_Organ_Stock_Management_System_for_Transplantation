@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head}">
+    <title>Dashboard - Organ Donation System</title>
+</head>
+<body>
+    <div th:replace="~{layout :: navbar}"></div>
+
+    <div class="container mt-4">
+        <h2 class="mb-4">📊 System Dashboard</h2>
+        
+        <div class="row">
+            <!-- Card: Total donors -->
+            <div class="col-md-4">
+                <div class="card card-custom bg-primary text-white mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="bi bi-person-heart"></i> Total Donors
+                        </h5>
+                        <h1 class="display-4" th:text="${donorsCount}">0</h1>
+                        <a href="/api/donors" class="text-white text-decoration-none" target="_blank">
+                            <i class="bi bi-arrow-right-circle"></i> View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card: Available organs -->
+            <div class="col-md-4">
+                <div class="card card-custom bg-success text-white mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="bi bi-heart"></i> Available Organs
+                        </h5>
+                        <h1 class="display-4" th:text="${organsAvailable}">0</h1>
+                        <a href="/organs" class="text-white text-decoration-none">
+                            <i class="bi bi-arrow-right-circle"></i> Manage Organs
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card: Completed transplants -->
+            <div class="col-md-4">
+                <div class="card card-custom bg-warning text-dark mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="bi bi-hospital"></i> Transplants Done
+                        </h5>
+                        <h1 class="display-4" th:text="${transplantsCount}">0</h1>
+                        <p class="mb-0">
+                            <span th:if="${transplantsPending > 0}">
+                                <span th:text="${transplantsPending}">0</span> pending
+                            </span>
+                            <span th:if="${transplantsPending == 0}">All completed</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Additional statistics -->
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <div class="card card-custom mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="bi bi-people text-info"></i> Recipients in Queue
+                        </h5>
+                        <h2 class="text-info" th:text="${recipientsCount}">0</h2>
+                        <p class="text-muted mb-0">Patients waiting for organs</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card card-custom mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="bi bi-heart-pulse text-danger"></i> Reserved Organs
+                        </h5>
+                        <h2 class="text-danger" th:text="${organsReserved}">0</h2>
+                        <p class="text-muted mb-0">Organs matched to recipients</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- System status -->
+        <div class="alert alert-info mt-4" role="alert">
+            <h5 class="alert-heading">
+                <i class="bi bi-check-circle"></i> System Status
+            </h5>
+            <p class="mb-0">
+                <strong>All services are operational.</strong> Database connection secure. 
+                <span sec:authorize="hasRole('ADMIN')" class="badge bg-success ms-2">Admin Mode</span>
+            </p>
+        </div>
+        
+        <!-- Quick actions -->
+        <div class="card card-custom mt-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">
+                    <i class="bi bi-lightning-charge"></i> Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <a href="/organs" class="btn btn-primary me-2">
+                    <i class="bi bi-heart"></i> Manage Organs
+                </a>
+                <a href="/api/donors" class="btn btn-outline-primary me-2" target="_blank">
+                    <i class="bi bi-person"></i> API: Donors
+                </a>
+                <a href="/api/recipients" class="btn btn-outline-primary me-2" target="_blank">
+                    <i class="bi bi-people"></i> API: Recipients
+                </a>
+                <a href="/api/transplants" class="btn btn-outline-primary me-2" target="_blank">
+                    <i class="bi bi-hospital"></i> API: Transplants
+                </a>
+                <a href="/api/audit-logs" class="btn btn-outline-secondary" 
+                   sec:authorize="hasRole('ADMIN')" target="_blank">
+                    <i class="bi bi-journal-text"></i> Audit Logs
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div th:replace="~{layout :: scripts}"></div>
+</body>
+</html>
